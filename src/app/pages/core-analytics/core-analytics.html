@@ -1,0 +1,161 @@
+<div class="dashboard-page">
+  <header class="page-header">
+    <div class="header-top">
+      <div>
+        <h1>核心分析</h1>
+        <p class="page-subtitle">Core Analytics</p>
+      </div>
+      <a class="back-link" routerLink="/">← 返回首頁</a>
+    </div>
+    <p class="page-description">結合市場搜尋熱度與訂單通路變化，比較不同區間的官網 / OTA 表現</p>
+  </header>
+
+  @if (loadError()) {
+    <section class="section-card">
+      <mat-card>
+        <p class="error-note">{{ loadError() }}</p>
+      </mat-card>
+    </section>
+  }
+
+  @if (isLoading()) {
+    <section class="section-card">
+      <mat-card>
+        <p class="loading-note">載入資料中，請稍候…</p>
+      </mat-card>
+    </section>
+  } @else {
+    <!-- A. Google 搜尋趨勢 -->
+    <section class="section-card">
+      <mat-card>
+        <div class="section-heading">
+          <h2>Google 搜尋趨勢</h2>
+          <p>Google Search Trends · 台灣訂房通路過去一年搜尋熱度</p>
+        </div>
+        <app-core-google-trends [data]="trends()" />
+      </mat-card>
+    </section>
+
+    <!-- B. 通路訂單變化（可新增一個比較區間） -->
+    @for (block of blocks(); track block.id) {
+      <section class="section-card">
+        <app-core-comparison-block
+          [catalog]="catalog()"
+          [blockLabel]="block.label"
+          [canRemove]="blocks().length > 1"
+          [initialDataFile]="block.dataFile"
+          [initialDateBasis]="block.dateBasis"
+          [initialFrom]="block.from"
+          [initialTo]="block.to"
+          (summaryChange)="onSummaryChange(block.id, $event)"
+          (filtersChange)="onFiltersChange(block.id, $event)"
+          (removeBlock)="removeBlock(block.id)"
+        />
+      </section>
+    }
+
+    <div class="block-actions">
+      @if (canAddBlock) {
+        <button mat-flat-button type="button" class="add-block-btn" (click)="addBlock()">
+          + 新增比較區間
+        </button>
+      }
+      @if (blocks().length === 2) {
+        <button
+          mat-flat-button
+          type="button"
+          class="compare-btn"
+          [disabled]="!canCompare"
+          (click)="compareIntervals()"
+        >
+          比較區間差異
+        </button>
+      }
+    </div>
+
+    <!-- 比較區間差異 -->
+    @if (diffVisible() && diff(); as d) {
+      <section class="section-card">
+        <mat-card>
+          <div class="section-heading">
+            <h2>比較區間差異</h2>
+            <p>Interval Comparison</p>
+          </div>
+
+          <div class="diff-legend">
+            <span><strong>區間 1：</strong>{{ getSummary(blocks()[0].id)?.label }}（{{ getSummary(blocks()[0].id)?.hotelName }}）</span>
+            <span><strong>區間 2：</strong>{{ getSummary(blocks()[1].id)?.label }}（{{ getSummary(blocks()[1].id)?.hotelName }}）</span>
+          </div>
+
+          <div class="diff-table-wrapper">
+            <table class="diff-table">
+              <thead>
+                <tr>
+                  <th>指標</th>
+                  <th class="num">區間 1</th>
+                  <th class="num">區間 2</th>
+                  <th class="num">變化</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of d.rows; track row.metric) {
+                  <tr>
+                    <th>{{ row.metric }}</th>
+                    <td class="num" [class.multiline-cell]="row.metric === '總訂單量'">{{ row.period1 }}</td>
+                    <td class="num" [class.multiline-cell]="row.metric === '總訂單量'">{{ row.period2 }}</td>
+                    <td class="num" [class.up]="row.changeDirection === 'up'" [class.down]="row.changeDirection === 'down'">
+                      {{ row.change }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <hr style="border: 1px solid #eee;width: 100%;">
+
+          <div class="diff-table-wrapper">
+            <h3 class="sub-title">通路單量排名（數量 / 百分比）</h3>
+            <table class="diff-table">
+              <thead>
+                <tr>
+                  <th>通路</th>
+                  <th class="num">區間1</th>
+                  <!-- <th class="num">區間1 占比</th> -->
+                  <th class="num">區間2</th>
+                  <!-- <th class="num">區間2 占比</th> -->
+                  <th class="num">占比變化</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of d.channelRankingDiff; track row.channel) {
+                  <tr>
+                    <th>{{ displayChannel(row.channel) }}</th>
+                    <td class="num">{{ row.period1Count | number: '1.0-0' }}筆 <br> {{ row.period1Share | number: '1.1-1' }}%</td>
+                    <!-- <td class="num"></td> -->
+                    <td class="num">{{ row.period2Count | number: '1.0-0' }}筆 <br> {{ row.period2Share | number: '1.1-1' }}%</td>
+                    <!-- <td class="num"></td> -->
+                    <td class="num" [class.up]="row.deltaShare > 0" [class.down]="row.deltaShare < 0">
+                      {{ row.deltaShare > 0 ? '+' : '' }}{{ row.deltaShare | number: '1.1-1' }}pp
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="diff-cards">
+            <mat-card class="diff-card">
+              <div class="diff-card-title">Insight Summary</div>
+              <ul class="insight-list">
+                @for (line of d.insights; track line) {
+                  <li>{{ line }}</li>
+                }
+              </ul>
+            </mat-card>
+          </div>
+        </mat-card>
+      </section>
+    }
+  }
+</div>

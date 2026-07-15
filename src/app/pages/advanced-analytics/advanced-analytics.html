@@ -1,0 +1,219 @@
+<div class="dashboard-page">
+  <header class="page-header">
+    <div class="header-top">
+      <div>
+        <h1>進階價格分析</h1>
+        <p class="page-subtitle">Advanced Pricing Analytics</p>
+      </div>
+      <a class="back-link" routerLink="/">← 返回首頁</a>
+    </div>
+    <p class="page-description">三價模型分析：掌握推價、市場價與實付價之間的價格流失與營收落差</p>
+  </header>
+
+  @if (filterOptions$ | async; as filterOptions) {
+    <app-dashboard-filter
+      [options]="filterOptions"
+      [filters]="currentFilters"
+      (filtersChange)="onFiltersChange($event)"
+    />
+  }
+
+  @if (analytics$ | async; as analytics) {
+    <section class="kpi-section">
+      <div class="section-heading">
+        <h2>核心指標</h2>
+        <p>Key Performance Indicators</p>
+      </div>
+
+      <div class="kpi-pairs">
+        <div class="kpi-pair">
+          <mat-card class="kpi-card">
+            <div class="kpi-heading">
+              <span>官網訂單占比</span>
+              <span class="kpi-heading-en">Official Website Share</span>
+            </div>
+            <div class="kpi-value">
+              {{ analytics.kpi.officialWebsiteShare / 100 | percent: '1.0-0' }}
+            </div>
+          </mat-card>
+
+          <mat-card class="kpi-card">
+            <div class="kpi-heading">
+              <span>OTA訂單占比</span>
+              <span class="kpi-heading-en">OTA Share</span>
+            </div>
+            <div class="kpi-value">{{ analytics.kpi.otaShare / 100 | percent: '1.0-0' }}</div>
+          </mat-card>
+        </div>
+
+        <div class="kpi-pair">
+          <mat-card class="kpi-card">
+            <div class="kpi-heading">
+              <span>平均市場價格偏差</span>
+              <span class="kpi-heading-en">Avg. Market Distortion</span>
+            </div>
+            <p class="kpi-hint">{{ marketDistortionHint(analytics.kpi.marketDistortion) }}</p>
+            <div class="kpi-value">{{ analytics.kpi.marketDistortion | number: '1.1-1' }}%</div>
+          </mat-card>
+
+          <mat-card class="kpi-card">
+            <div class="kpi-heading">
+              <span>市場價格偏差最多的通路</span>
+              <span class="kpi-heading-en">Top Market Distortion Channel</span>
+            </div>
+            <div class="kpi-value channel-value">{{ analytics.kpi.topMarketDistortionOta.channel }}</div>
+            <div class="kpi-secondary">
+              平均偏差 {{ analytics.kpi.topMarketDistortionOta.value | number: '1.1-1' }}%
+            </div>
+          </mat-card>
+        </div>
+
+        <div class="kpi-pair">
+          <mat-card class="kpi-card">
+            <div class="kpi-heading">
+              <span>OTA隱藏折扣</span>
+              <span class="kpi-heading-en">OTA Hidden Discount</span>
+            </div>
+            <p class="kpi-hint">{{ hiddenDiscountHint(analytics.kpi.averageHiddenDiscount) }}</p>
+            <div class="kpi-value">NT${{ analytics.kpi.averageHiddenDiscount | number: '1.0-0' }}</div>
+          </mat-card>
+
+          <mat-card class="kpi-card">
+            <div class="kpi-heading">
+              <span>折扣最嚴重通路</span>
+              <span class="kpi-heading-en">Top Leakage OTA</span>
+            </div>
+            <div class="kpi-value channel-value">{{ analytics.kpi.topLeakageOta.channel }}</div>
+            <div class="kpi-secondary">
+              平均隱藏折扣 NT${{ analytics.kpi.topLeakageOta.value | number: '1.0-0' }}
+            </div>
+          </mat-card>
+        </div>
+
+        <div class="kpi-pair">
+          <mat-card class="kpi-card">
+            <div class="kpi-heading">
+              <span>平均營收落差</span>
+              <span class="kpi-heading-en">Avg. Revenue Gap</span>
+            </div>
+            <p class="kpi-hint">{{ revenueGapHint(analytics.kpi.averageRevenueGap) }}</p>
+            <div class="kpi-value">NT${{ analytics.kpi.averageRevenueGap | number: '1.0-0' }}</div>
+          </mat-card>
+
+          <mat-card class="kpi-card">
+            <div class="kpi-heading">
+              <span>造成營收損失最大的通路</span>
+              <span class="kpi-heading-en">Top Revenue Loss OTA</span>
+            </div>
+            <div class="kpi-value channel-value">{{ analytics.kpi.topRevenueLossOta.channel }}</div>
+            <div class="kpi-secondary">
+              平均營收落差 NT${{ analytics.kpi.topRevenueLossOta.value | number: '1.0-0' }}
+            </div>
+          </mat-card>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <mat-card>
+        <div class="section-heading">
+          <h2>價格漏斗分析</h2>
+          <p>Price Funnel Analysis</p>
+        </div>
+        <p class="section-description">從飯店推價到市場展示價，再到旅客實付價格的流失歷程</p>
+        <app-price-funnel [funnelData]="analytics.priceFunnel" />
+      </mat-card>
+    </section>
+
+    <section class="section-card">
+      <mat-card>
+        <div class="section-heading">
+          <h2>OTA通路排名</h2>
+          <p>OTA Channel Ranking</p>
+        </div>
+        <p class="section-description">依平均隱藏折扣排序，協助辨識折扣壓力最高的 OTA 通路</p>
+        <app-ota-ranking [rankingData]="analytics.otaRanking" />
+      </mat-card>
+    </section>
+
+    <section class="section-card">
+      <mat-card>
+        <div class="section-heading">
+          <h2>價格流失熱力圖</h2>
+          <p>Price Leakage Heatmap</p>
+        </div>
+        <p class="section-description">依通路與入住週次觀察 OTA 隱藏折扣的集中區間</p>
+        <app-leakage-heatmap [heatmapData]="analytics.leakageHeatmap" />
+      </mat-card>
+    </section>
+
+    <section class="table-area">
+      <mat-card>
+        <mat-expansion-panel class="bookings-panel">
+          <mat-expansion-panel-header>
+            <mat-panel-title>近期訂單明細</mat-panel-title>
+            <mat-panel-description>
+              Recent Bookings · {{ analytics.tableRows.length }} 筆（僅顯示三價完整訂單）
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="analytics.tableRows" class="pricing-table">
+            <ng-container matColumnDef="hotel">
+              <th mat-header-cell *matHeaderCellDef>飯店</th>
+              <td mat-cell *matCellDef="let row">{{ row.hotel }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="book_date">
+              <th mat-header-cell *matHeaderCellDef>訂房日</th>
+              <td mat-cell *matCellDef="let row">{{ row.book_date | date: 'yyyy-MM-dd' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="checkin_date">
+              <th mat-header-cell *matHeaderCellDef>入住日期</th>
+              <td mat-cell *matCellDef="let row">{{ row.checkin_date | date: 'yyyy-MM-dd' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="channel">
+              <th mat-header-cell *matHeaderCellDef>通路</th>
+              <td mat-cell *matCellDef="let row">{{ row.channel }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="push_price">
+              <th mat-header-cell *matHeaderCellDef>推價</th>
+              <td mat-cell *matCellDef="let row">NT${{ row.push_price | number: '1.0-0' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="push_market_gap">
+              <th mat-header-cell *matHeaderCellDef class="price-gap-header"></th>
+              <td mat-cell *matCellDef="let row" class="price-gap-cell">
+                {{ formatPriceGap(row.push_price, row.market_price) }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="market_price">
+              <th mat-header-cell *matHeaderCellDef>市場價</th>
+              <td mat-cell *matCellDef="let row">NT${{ row.market_price | number: '1.0-0' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="market_paid_gap">
+              <th mat-header-cell *matHeaderCellDef class="price-gap-header"></th>
+              <td mat-cell *matCellDef="let row" class="price-gap-cell">
+                {{ formatPriceGap(row.paid_price, row.market_price) }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="paid_price">
+              <th mat-header-cell *matHeaderCellDef>實付價</th>
+              <td mat-cell *matCellDef="let row">NT${{ row.paid_price | number: '1.0-0' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+        </mat-expansion-panel>
+      </mat-card>
+    </section>
+  }
+</div>

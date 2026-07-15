@@ -1,0 +1,16 @@
+<div class="trends-toolbar">
+  <mat-form-field appearance="outline" class="range-field">
+    <mat-label>時間範圍</mat-label>
+    <mat-select [formControl]="rangeControl">
+      <mat-option value="3m">3 個月</mat-option>
+      <mat-option value="6m">6 個月</mat-option>
+      <mat-option value="1y">1 年</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (data.weeks.length && isBrowser) {
+  <div echarts [options]="chartOptions" class="chart-host"></div>
+} @else if (!data.weeks.length) {
+  <p class="chart-placeholder">尚無搜尋趨勢資料</p>
+}

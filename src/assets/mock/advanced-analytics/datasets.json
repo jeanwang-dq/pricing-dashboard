@@ -1,0 +1,23 @@
+[
+  {
+    "hotelId": "AU37618",
+    "hotelName": "雀客快捷台中一中",
+    "dataFile": "analysis_dataset_AU37618_20260301_20260623.json",
+    "bookDateFrom": "2026-03-01",
+    "bookDateTo": "2026-06-23"
+  },
+  {
+    "hotelId": "AU38104",
+    "hotelName": "雀客藏居台南永康",
+    "dataFile": "analysis_dataset_AU38104_20260301_20260623.json",
+    "bookDateFrom": "2026-03-01",
+    "bookDateTo": "2026-06-23"
+  },
+  {
+    "hotelId": "AU49291",
+    "hotelName": "礁溪麒麟酒店",
+    "dataFile": "analysis_dataset_AU49291_20260301_20260623.json",
+    "bookDateFrom": "2026-03-01",
+    "bookDateTo": "2026-06-23"
+  }
+]

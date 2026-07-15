@@ -1,0 +1,17 @@
+<section class="insight-section">
+  <div class="section-heading">
+    <h2>洞察摘要</h2>
+    <p>Insight Summary</p>
+  </div>
+
+  <div class="insight-grid">
+    @for (insight of data.insights; track insight.title) {
+      <mat-card class="insight-item">
+        <div class="insight-body">
+          <h3 class="insight-title">{{ insight.title }}</h3>
+          <p class="insight-description">{{ insight.description }}</p>
+        </div>
+      </mat-card>
+    }
+  </div>
+</section>

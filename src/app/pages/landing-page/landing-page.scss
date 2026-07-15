@@ -1,0 +1,142 @@
+.landing-page {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background: var(--dashboard-bg);
+}
+
+.landing-header {
+  text-align: center;
+  margin-bottom: 48px;
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--dashboard-text);
+  }
+
+  .landing-subtitle {
+    margin: 12px 0 0;
+    font-size: 1rem;
+    color: var(--dashboard-muted);
+  }
+}
+
+.entry-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: 24px;
+  width: 100%;
+  max-width: 1280px;
+}
+
+.entry-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 28px;
+  border: 1px solid var(--dashboard-border);
+  box-shadow: 0 2px 8px rgba(31, 42, 55, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: scale(1.04);
+    box-shadow: 0 12px 32px rgba(31, 42, 55, 0.12);
+  }
+
+  h2 {
+    margin: 16px 0 4px;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+
+  .card-label {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--dashboard-muted);
+  }
+
+  .card-description {
+    margin: 16px 0 28px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--dashboard-text);
+    flex: 1;
+  }
+}
+
+.card-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.core-badge {
+  background: #e8f0fe;
+  color: #3d5a80;
+}
+
+.pricing-badge {
+  background: #e6f4ea;
+  color: #2d6a4f;
+}
+
+.ai-badge {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.simulator-badge {
+  background: #fff4e6;
+  color: #b45309;
+}
+
+.cta-button {
+  width: 100%;
+  padding: 12px 24px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.core-cta {
+  background-color: #4a6fa5 !important;
+  color: #fff !important;
+}
+
+.pricing-cta {
+  background-color: #40916c !important;
+  color: #fff !important;
+}
+
+.ai-cta {
+  background-color: #7c3aed !important;
+  color: #fff !important;
+}
+
+.simulator-cta {
+  background-color: #d97706 !important;
+  color: #fff !important;
+}
+
+@media (max-width: 1180px) {
+  .entry-cards {
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+    max-width: 720px;
+  }
+}
+
+@media (max-width: 680px) {
+  .entry-cards {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+  }
+}

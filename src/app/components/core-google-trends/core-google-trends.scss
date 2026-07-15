@@ -1,0 +1,22 @@
+.trends-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.range-field {
+  width: 160px;
+}
+
+.chart-host {
+  width: 100%;
+  min-height: 360px;
+}
+
+.chart-placeholder {
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--dashboard-muted);
+  font-size: 0.9rem;
+}

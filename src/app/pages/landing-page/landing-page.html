@@ -1,0 +1,48 @@
+<div class="landing-page">
+  <header class="landing-header">
+    <h1>Pricing Intelligence Dashboard</h1>
+    <p class="landing-subtitle">選擇您要使用的分析版本</p>
+  </header>
+
+  <div class="entry-cards">
+    <mat-card class="entry-card core-card">
+      <div class="card-badge core-badge">Core</div>
+      <h2>Core Analytics</h2>
+      <p class="card-label">核心分析</p>
+      <p class="card-description">基於歷史訂單資料的 KPI、通路與營收結構分析</p>
+      <a mat-flat-button class="cta-button core-cta" routerLink="/core">
+        Go to Core Analytics
+      </a>
+    </mat-card>
+
+    <mat-card class="entry-card ai-card">
+      <div class="card-badge ai-badge">AI</div>
+      <h2>AI Channel Analytics</h2>
+      <p class="card-label">AI 通路分析</p>
+      <p class="card-description">以機器學習分析影響訂房通路選擇的關鍵因素</p>
+      <a mat-flat-button class="cta-button ai-cta" routerLink="/ai-channel">
+        Go to AI Channel Analytics
+      </a>
+    </mat-card>
+
+    <mat-card class="entry-card pricing-card">
+      <div class="card-badge pricing-badge">Pricing</div>
+      <h2>Advanced Pricing Analytics</h2>
+      <p class="card-label">進階價格分析</p>
+      <p class="card-description">三價模型分析：推價 / 市場價 / 實付價</p>
+      <a mat-flat-button class="cta-button pricing-cta" routerLink="/pricing">
+        Go to Advanced Pricing Analytics
+      </a>
+    </mat-card>
+
+    <mat-card class="entry-card simulator-card">
+      <div class="card-badge simulator-badge">Two-Price</div>
+      <h2>Two-Price Analytics</h2>
+      <p class="card-label">兩價分析（推價＆快照價）</p>
+      <p class="card-description">推價意圖、推價與快照價矩陣，以及 ML 兩價模擬</p>
+      <a mat-flat-button class="cta-button simulator-cta" routerLink="/channel-simulator">
+        Go to Two-Price Analytics
+      </a>
+    </mat-card>
+  </div>
+</div>

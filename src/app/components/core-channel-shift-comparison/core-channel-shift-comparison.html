@@ -1,0 +1,16 @@
+@if (isBrowser) {
+  <div class="comparison-grid">
+    <div>
+      <p class="mini-title">Side-by-Side Stacked Bar</p>
+      <div class="chart-container" echarts [options]="stackedOptions"></div>
+    </div>
+    <div>
+      <p class="mini-title">Delta Bar Chart</p>
+      <div class="chart-container" echarts [options]="deltaOptions"></div>
+    </div>
+  </div>
+  <div>
+    <p class="mini-title">Waterfall（官網流失被誰吃掉）</p>
+    <div class="chart-container" echarts [options]="waterfallOptions"></div>
+  </div>
+}

@@ -1,0 +1,49 @@
+.ota-ranking {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 24px;
+}
+
+.chart-container {
+  width: 100%;
+  min-height: 320px;
+}
+
+.ranking-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ranking-header,
+.ranking-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 120px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.ranking-header {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dashboard-muted);
+  background: var(--dashboard-surface-muted);
+}
+
+.ranking-row {
+  background: #fff;
+  border: 1px solid var(--dashboard-border);
+}
+
+.ranking-row.highlight {
+  background: color-mix(in srgb, #9a6b4f 10%, #fff);
+  border-color: color-mix(in srgb, #9a6b4f 30%, var(--dashboard-border));
+}
+
+@media (max-width: 960px) {
+  .ota-ranking {
+    grid-template-columns: 1fr;
+  }
+}

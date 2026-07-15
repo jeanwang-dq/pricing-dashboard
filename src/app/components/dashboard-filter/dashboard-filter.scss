@@ -1,0 +1,57 @@
+.filter-card {
+  padding: 20px 24px;
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .filter-subtitle {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    color: var(--dashboard-muted);
+  }
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.hotel-field,
+.date-range-field {
+  width: 100%;
+}
+
+.channel-field {
+  min-width: 0;
+}
+
+.channel-label {
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  color: var(--dashboard-muted);
+}
+
+.channel-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+@media (max-width: 900px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+}

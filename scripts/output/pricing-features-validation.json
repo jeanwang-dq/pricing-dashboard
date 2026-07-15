@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-06-18T03:46:53.027Z",
+  "summary": {
+    "totalOrders": 1812,
+    "tierAOrders": 735,
+    "tierACoverage": 0.4056291390728477,
+    "tierAKeys": 188,
+    "hexaInTierA": 250,
+    "otaInTierA": 485
+  },
+  "featureStats": {
+    "officialPrice": {
+      "min": 837,
+      "max": 5083,
+      "median": 1132
+    },
+    "otaPriceGap": {
+      "hexaMedian": 0,
+      "otaMedian": -94,
+      "hexaAvg": -0.946,
+      "otaAvg": -79.70692105084663
+    }
+  },
+  "gapBins": [
+    {
+      "label": "≤ -200",
+      "count": 133,
+      "hexaShare": 0.022556390977443608,
+      "avgOfficialPrice": 2024.3583959899747,
+      "avgPaidPrice": 1499.2492418019835
+    },
+    {
+      "label": "-200 ~ -100",
+      "count": 95,
+      "hexaShare": 0.031578947368421054,
+      "avgOfficialPrice": 1253.9315789473685,
+      "avgPaidPrice": 1108.2859649122809
+    },
+    {
+      "label": "-100 ~ -50",
+      "count": 67,
+      "hexaShare": 0.07462686567164178,
+      "avgOfficialPrice": 1136.05223880597,
+      "avgPaidPrice": 1055.0572139303483
+    },
+    {
+      "label": "-50 ~ 0",
+      "count": 261,
+      "hexaShare": 0.8888888888888888,
+      "avgOfficialPrice": 1644.771341590187,
+      "avgPaidPrice": 1641.8159776055124
+    },
+    {
+      "label": "> 0",
+      "count": 179,
+      "hexaShare": 0.03910614525139665,
+      "avgOfficialPrice": 1493.9801870858776,
+      "avgPaidPrice": 1778.7819233838782
+    }
+  ],
+  "officialPriceBins": [
+    {
+      "label": "≤ Q1 (990)",
+      "count": 232,
+      "hexaShare": 0.3017241379310345,
+      "avgGap": -19.41876026272578
+    },
+    {
+      "label": "Q1–Q2 (990–1132)",
+      "count": 136,
+      "hexaShare": 0.33088235294117646,
+      "avgGap": -24.807475490196083
+    },
+    {
+      "label": "Q2–Q3 (1132–2116)",
+      "count": 184,
+      "hexaShare": 0.34782608695652173,
+      "avgGap": 35.83229211806057
+    },
+    {
+      "label": "> Q3 (2116)",
+      "count": 183,
+      "hexaShare": 0.3879781420765027,
+      "avgGap": -205.5110896817743
+    }
+  ],
+  "gapNearZeroOfficialPrice": {
+    "note": "固定價差接近官網（-50 ~ 0 元）時，比較官網參考價高低",
+    "groups": [
+      {
+        "label": "較低官網參考價（≤ 1216）",
+        "count": 135,
+        "hexaShare": 0.8296296296296296,
+        "avgOfficialPrice": 1000.6456790123458,
+        "avgGap": -4.854444444444445
+      },
+      {
+        "label": "較高官網參考價（> 1216）",
+        "count": 126,
+        "hexaShare": 0.9523809523809523,
+        "avgOfficialPrice": 2334.905980066445,
+        "avgGap": -0.9206349206349206
+      }
+    ]
+  },
+  "otaMidGapOfficialPrice": {
+    "note": "在 OTA 訂單中，固定中等價差區間時，比較官網參考價高/低",
+    "gapRange": "-214 ~ 95",
+    "groups": [
+      {
+        "label": "較低官網參考價（≤ 990）",
+        "count": 124,
+        "hexaShare": 0,
+        "avgOfficialPrice": 950.1209677419355,
+        "avgGap": -77.89072580645161
+      },
+      {
+        "label": "較高官網參考價（> 990）",
+        "count": 119,
+        "hexaShare": 0,
+        "avgOfficialPrice": 1594.0294117647059,
+        "avgGap": -70.58053221288515
+      }
+    ]
+  },
+  "heatmap": [
+    {
+      "label": "低官網價 + 大 OTA 價差",
+      "count": 289,
+      "hexaShare": 0.38408304498269896,
+      "avgOfficialPrice": 989.7549019607842,
+      "avgGap": -87.45478662053056
+    },
+    {
+      "label": "低官網價 + 小 OTA 價差",
+      "count": 79,
+      "hexaShare": 0.05063291139240506,
+      "avgOfficialPrice": 978.6455696202531,
+      "avgGap": 220.1957504520796
+    },
+    {
+      "label": "高官網價 + 大 OTA 價差",
+      "count": 267,
+      "hexaShare": 0.4943820224719101,
+      "avgOfficialPrice": 2276.1229219289844,
+      "avgGap": -241.94544634333135
+    },
+    {
+      "label": "高官網價 + 小 OTA 價差",
+      "count": 100,
+      "hexaShare": 0.03,
+      "avgOfficialPrice": 1901.0945348837208,
+      "avgGap": 335.84046511627906
+    }
+  ],
+  "intuitionChecks": [
+    {
+      "question": "價差接近 0 時，較低官網參考價是否對應較高 Hexa 占比？",
+      "result": "不符合直覺或樣本不足",
+      "detail": "低官網價 Hexa 83.0% vs 高官網價 95.2%",
+      "low": {
+        "label": "較低官網參考價（≤ 1216）",
+        "count": 135,
+        "hexaShare": 0.8296296296296296,
+        "avgOfficialPrice": 1000.6456790123458,
+        "avgGap": -4.854444444444445
+      },
+      "high": {
+        "label": "較高官網參考價（> 1216）",
+        "count": 126,
+        "hexaShare": 0.9523809523809523,
+        "avgOfficialPrice": 2334.905980066445,
+        "avgGap": -0.9206349206349206
+      }
+    },
+    {
+      "question": "OTA 價差較小（接近官網）時，Hexa 占比是否較高？",
+      "result": "不符合直覺",
+      "smallGap": {
+        "label": "低官網價 + 小 OTA 價差",
+        "count": 79,
+        "hexaShare": 0.05063291139240506,
+        "avgOfficialPrice": 978.6455696202531,
+        "avgGap": 220.1957504520796
+      },
+      "largeGap": {
+        "label": "低官網價 + 大 OTA 價差",
+        "count": 289,
+        "hexaShare": 0.38408304498269896,
+        "avgOfficialPrice": 989.7549019607842,
+        "avgGap": -87.45478662053056
+      }
+    },
+    {
+      "question": "成交價越接近官網參考價，Hexa 占比是否越高？",
+      "result": "符合直覺",
+      "nearZero": {
+        "label": "-50 ~ 0",
+        "count": 261,
+        "hexaShare": 0.8888888888888888,
+        "avgOfficialPrice": 1644.771341590187,
+        "avgPaidPrice": 1641.8159776055124
+      },
+      "veryNegative": {
+        "label": "≤ -200",
+        "count": 133,
+        "hexaShare": 0.022556390977443608,
+        "avgOfficialPrice": 2024.3583959899747,
+        "avgPaidPrice": 1499.2492418019835
+      }
+    }
+  ]
+}

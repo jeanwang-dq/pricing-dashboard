@@ -1,0 +1,12 @@
+@if (isBrowser) {
+  <div class="comparison-grid">
+    <div>
+      <p class="mini-title">Rolling Share Change (7-day)</p>
+      <div class="chart-container" echarts [options]="rollingOptions"></div>
+    </div>
+    <div>
+      <p class="mini-title">Cumulative Share Curve</p>
+      <div class="chart-container" echarts [options]="cumulativeOptions"></div>
+    </div>
+  </div>
+}

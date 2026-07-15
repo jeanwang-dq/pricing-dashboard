@@ -1,0 +1,366 @@
+<div class="dashboard-page">
+  <header class="page-header">
+    <div class="header-top">
+      <div>
+        <h1>兩價分析（推價＆快照價）</h1>
+        <p class="page-subtitle">Two-Price Analytics · Push Intent · Snapshot Matrix · ML Simulation</p>
+      </div>
+      <a class="back-link" routerLink="/">← 返回首頁</a>
+    </div>
+  </header>
+
+  @if (loadError(); as errorMessage) {
+    <section class="section-card">
+      <mat-card>
+        <p class="loading-note error-note">{{ errorMessage }}</p>
+      </mat-card>
+    </section>
+  }
+
+  @if (isLoading()) {
+    <section class="section-card">
+      <mat-card>
+        <p class="loading-note">載入飯店清單中，請稍候…</p>
+      </mat-card>
+    </section>
+  } @else {
+    <mat-card class="hotel-panel" [formGroup]="hotelForm">
+      <div class="section-heading">
+        <h2>選擇飯店</h2>
+        <p>以下三個分析區塊共用此飯店設定</p>
+      </div>
+      <div class="hotel-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Target Hotel</mat-label>
+          <mat-select formControlName="hotelFile" [disabled]="isDataLoading() || isTraining()">
+            @for (hotel of hotelOptions(); track hotel.file) {
+              <mat-option [value]="hotel.file">{{ hotel.label }}（{{ hotel.id }}）</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (isDataLoading()) {
+          <span class="inline-status">載入推價與快照資料中…</span>
+        }
+      </div>
+    </mat-card>
+
+    <section class="analysis-section">
+      <mat-card>
+        <div class="section-heading">
+          <h2>推價意圖分析</h2>
+          <p>依推送紀錄判斷飯店是否傾向讓官網最低，或特定 OTA 最低</p>
+        </div>
+
+        <div class="filter-grid" [formGroup]="pushIntentForm">
+          <mat-form-field appearance="outline" class="checkin-range-field">
+            <mat-label>入住日起迄</mat-label>
+            <mat-date-range-input [rangePicker]="pushIntentRangePicker">
+              <input
+                matStartDate
+                formControlName="checkinFrom"
+                placeholder="起"
+                (dateChange)="onPushIntentRangeChange()"
+              />
+              <input
+                matEndDate
+                formControlName="checkinTo"
+                placeholder="迄"
+                (dateChange)="onPushIntentRangeChange()"
+              />
+            </mat-date-range-input>
+            <mat-datepicker-toggle matIconSuffix [for]="pushIntentRangePicker" />
+            <mat-date-range-picker #pushIntentRangePicker />
+          </mat-form-field>
+        </div>
+
+        <div class="summary-block">
+          <h3 class="sub-title">Summary</h3>
+          @if (pushIntentLoading()) {
+            <div class="summary-loading">
+              <mat-spinner diameter="32" />
+              <span>分析推價意圖中…</span>
+            </div>
+          } @else if (pushIntentResult(); as intent) {
+            <ul class="summary-list">
+              @for (line of intent.summaryLines; track line) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </mat-card>
+    </section>
+
+    <section class="analysis-section">
+      <mat-card>
+        <div class="section-heading">
+          <h2>兩價數據分析</h2>
+          <p>先選擇入住區間，再新增一或多個查看日，對照同一區間在不同“快照日”的推價(P)與快照價(M)</p>
+        </div>
+
+        <div class="two-price-controls" [formGroup]="twoPriceCheckinForm">
+          <mat-form-field appearance="outline" class="checkin-range-field">
+            <mat-label>入住日起迄</mat-label>
+            <mat-date-range-input [rangePicker]="checkinRangePicker">
+              <input
+                matStartDate
+                formControlName="checkinFrom"
+                placeholder="起"
+                (dateChange)="onCheckinRangeChange()"
+              />
+              <input
+                matEndDate
+                formControlName="checkinTo"
+                placeholder="迄"
+                (dateChange)="onCheckinRangeChange()"
+              />
+            </mat-date-range-input>
+            <mat-datepicker-toggle matIconSuffix [for]="checkinRangePicker" />
+            <mat-date-range-picker #checkinRangePicker />
+            <mat-hint>最多顯示 14 天</mat-hint>
+          </mat-form-field>
+        </div>
+
+        @for (panel of observationPanels(); track panel.id; let index = $index) {
+          <div class="observation-panel">
+            <div class="observation-panel-header">
+              <mat-form-field appearance="outline" class="observation-date-field">
+                <mat-label>查看日 {{ index + 1 }}（snapshot_date）</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="observationPicker"
+                  [ngModel]="panel.observationDate"
+                  (ngModelChange)="onObservationPanelDateUpdate(panel.id, $event)"
+                  [min]="snapshotMinDate()"
+                  [max]="snapshotMaxDate()"
+                />
+                <mat-datepicker-toggle
+                  matIconSuffix
+                  [for]="observationPicker"
+                  (click)="syncObservationPickerStartAt(panel.id)"
+                />
+                <mat-datepicker
+                  #observationPicker
+                  [startAt]="panel.pickerStartAt"
+                  (opened)="syncObservationPickerStartAt(panel.id)"
+                />
+                @if (snapshotMinDate() && snapshotMaxDate()) {
+                  <mat-hint>
+                    可選範圍：{{ snapshotMinDate() | date: 'yyyy/MM/dd' }} ~ {{ snapshotMaxDate() | date: 'yyyy/MM/dd' }}
+                  </mat-hint>
+                }
+              </mat-form-field>
+              @if (canRemoveObservationPanel()) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="remove-observation-button"
+                  (click)="removeObservationPanel(panel.id)"
+                >
+                  移除
+                </button>
+              }
+            </div>
+
+            @if (panel.matrix; as matrix) {
+              <div class="matrix-meta">
+                <span><strong>查看日：</strong>{{ matrix.observationDate }}</span>
+                <span><strong>入住區間：</strong>{{ matrix.checkinFrom }} ~ {{ matrix.checkinTo }}</span>
+              </div>
+
+              <div class="matrix-wrapper">
+                <table class="heatmap-table">
+                  <thead>
+                    <tr>
+                      <th class="sticky-col">Channel</th>
+                      @for (date of matrix.dates; track trackDate($index, date)) {
+                        <th [class.weekend-date]="isWeekendDate(date)">{{ date | date: 'MM/dd' }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of matrix.rows; track row.channel) {
+                      <tr>
+                        <th class="sticky-col">{{ displayChannel(row.channel) }}</th>
+                        @for (cell of row.cells; track cell.date) {
+                          <td
+                            [ngStyle]="getTwoPriceCellStyle(cell)"
+                            class="matrix-cell"
+                            [class.matrix-cell-empty]="!hasTwoPriceCellData(cell)"
+                            [class.matrix-cell-neutral]="hasTwoPriceCellData(cell) && !shouldColorTwoPriceCell(cell)"
+                          >
+                            @if (!hasTwoPriceCellData(cell)) {
+                              <div class="price-empty">—</div>
+                            } @else {
+                              @if (cell.pushPrice > 0) {
+                                <div class="price-push">P {{ cell.pushPrice | number: '1.0-0' }}</div>
+                              }
+                              @if (cell.marketPrice > 0) {
+                                <div class="price-market">M {{ cell.marketPrice | number: '1.0-0' }}</div>
+                              }
+                            }
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="observation-actions">
+          <button mat-stroked-button type="button" (click)="addObservationPanel()">
+            新增查看日
+          </button>
+        </div>
+      </mat-card>
+    </section>
+
+    <section class="analysis-section ml-section">
+      <mat-card class="init-panel">
+        <div class="init-heading">
+          <h2>兩價 ML 模擬</h2>
+          <p>使用目前選定飯店的 ml_pricing_features 資料，在瀏覽器內訓練迴歸模型並模擬推價傳導。</p>
+        </div>
+
+        <div class="init-grid">
+          <button
+            mat-flat-button
+            type="button"
+            class="init-button"
+            [disabled]="isTraining() || isModelTrained() || isDataLoading()"
+            (click)="initializeModel()"
+          >
+            @if (isTraining()) {
+              <mat-spinner diameter="18" class="init-spinner" />
+              Training…
+            } @else if (isModelTrained()) {
+              ✓ Model Ready
+            } @else {
+              Initialize Channel AI Model
+            }
+          </button>
+          <span class="inline-status">目前飯店：{{ selectedHotelLabel }}</span>
+        </div>
+
+        @if (trainStats(); as stats) {
+          <div class="train-stats">
+            <span><strong>{{ stats.hotelLabel }}</strong> 模型已就緒</span>
+            <span>訓練樣本 {{ stats.trainSize | number: '1.0-0' }} 筆</span>
+            <span>訓練 MSE {{ stats.trainMse | number: '1.0-0' }}</span>
+          </div>
+        }
+      </mat-card>
+
+      @if (isModelTrained()) {
+        <mat-card class="control-panel" [formGroup]="strategyForm">
+          <div class="control-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Start Date</mat-label>
+              <input matInput [matDatepicker]="fromPicker" formControlName="selectedFromDate" />
+              <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+              <mat-datepicker #fromPicker />
+            </mat-form-field>
+
+            <div class="control-block">
+              <div class="field-label-row">
+                <span>Global Push Price Adjustment (%)</span>
+              </div>
+              <mat-slider min="-30" max="30" step="1" discrete>
+                <input matSliderThumb formControlName="pushPriceAdjPct" />
+              </mat-slider>
+              <strong>{{ strategyForm.controls.pushPriceAdjPct.value }}%</strong>
+            </div>
+
+            <div class="control-block">
+              <div class="field-label-row">
+                <span>Operational Target Lead Time (Days)</span>
+              </div>
+              <mat-slider min="0" max="90" step="1" discrete>
+                <input matSliderThumb formControlName="targetLeadTimeDays" />
+              </mat-slider>
+              <strong>{{ strategyForm.controls.targetLeadTimeDays.value }} days</strong>
+            </div>
+
+            <div class="control-block">
+              <div class="field-label-row">
+                <span>Sync Window (Hours Post-Push)</span>
+              </div>
+              <mat-slider min="0" max="168" step="1" discrete>
+                <input matSliderThumb formControlName="syncWindowHours" />
+              </mat-slider>
+              <strong>{{ strategyForm.controls.syncWindowHours.value }} hrs</strong>
+            </div>
+
+            <div class="control-buttons">
+              <div class="view-toggle">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [class.active]="isBeforeView"
+                  (click)="setViewMode('before')"
+                >
+                  View: Before
+                </button>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [class.active]="!isBeforeView"
+                  (click)="setViewMode('after')"
+                >
+                  View: After
+                </button>
+              </div>
+              <button mat-flat-button type="button" class="reset-button" (click)="resetControls()">
+                Reset
+              </button>
+            </div>
+          </div>
+        </mat-card>
+
+        <mat-card class="heatmap-section">
+          <div class="section-heading">
+            <h2>Channel × Future Date Matrix</h2>
+            <p>Top: Push Price · Bottom: Predicted Market Price (ML Regressor)</p>
+          </div>
+
+          <div class="matrix-wrapper">
+            <table class="heatmap-table">
+              <thead>
+                <tr>
+                  <th class="sticky-col">Channel</th>
+                  @for (date of renderedDates(); track trackDate($index, date)) {
+                    <th [class.weekend-date]="isWeekendDate(date)">{{ date | date: 'MM/dd' }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of renderedRows(); track trackRow($index, row)) {
+                  <tr>
+                    <th class="sticky-col">{{ displayChannel(row.channel) }}</th>
+                    @for (cell of row.cells; track cell.date) {
+                      <td
+                        [ngStyle]="getCellStyle(cell)"
+                        class="matrix-cell"
+                        [class.matrix-cell-empty]="!hasCellData(cell)"
+                      >
+                        @if (hasCellData(cell)) {
+                          <div class="price-push">P {{ getCellPushPrice(cell) | number: '1.0-0' }}</div>
+                          <div class="price-market">M {{ getCellMarketPrice(cell) | number: '1.0-0' }}</div>
+                        } @else {
+                          <div class="price-empty">—</div>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </mat-card>
+      }
+    </section>
+  }
+</div>

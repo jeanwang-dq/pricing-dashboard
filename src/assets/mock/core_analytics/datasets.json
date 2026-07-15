@@ -1,0 +1,20 @@
+[
+  {
+    "hotelId": "AU38104",
+    "hotelName": "雀客藏居台南永康",
+    "dataFile": "order_AU38104_20260101_20260630.xlsx",
+    "checkinDateFrom": "2026-01-01",
+    "checkinDateTo": "2026-12-31",
+    "bookDateFrom": "2025-01-01",
+    "bookDateTo": "2026-06-30"
+  },
+  {
+    "hotelId": "AU37618",
+    "hotelName": "雀客快捷台中一中",
+    "dataFile": "order_AU37618_20260101_20260630.xlsx",
+    "checkinDateFrom": "2026-01-01",
+    "checkinDateTo": "2026-12-31",
+    "bookDateFrom": "2026-01-01",
+    "bookDateTo": "2026-06-30"
+  }
+]

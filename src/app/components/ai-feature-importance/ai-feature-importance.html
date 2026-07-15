@@ -1,0 +1,5 @@
+@if (isBrowser && data.length) {
+  <div echarts class="chart-host" [options]="chartOptions"></div>
+} @else {
+  <p class="chart-placeholder">特徵重要性圖表將在瀏覽器端載入後顯示</p>
+}

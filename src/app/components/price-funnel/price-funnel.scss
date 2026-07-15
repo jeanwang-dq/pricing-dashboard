@@ -1,0 +1,57 @@
+.price-funnel {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.stage-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.stage-item {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--dashboard-surface-muted);
+  border: 1px solid var(--dashboard-border);
+}
+
+.stage-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.stage-sublabel {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--dashboard-muted);
+}
+
+.stage-value {
+  margin-top: 8px;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--dashboard-text);
+}
+
+.stage-drop {
+  margin: -6px 0;
+  padding-left: 16px;
+  font-size: 0.85rem;
+  color: var(--dashboard-accent);
+  font-weight: 500;
+}
+
+.chart-container {
+  width: 100%;
+  min-height: 300px;
+}
+
+@media (max-width: 768px) {
+  .price-funnel {
+    grid-template-columns: 1fr;
+  }
+}

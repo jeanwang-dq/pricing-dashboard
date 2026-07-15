@@ -1,0 +1,21 @@
+<div class="price-funnel">
+  <div class="stage-list">
+    @for (stage of funnelData.stages; track stageKey(stage); let index = $index; let last = $last) {
+      <div class="stage-item">
+        <div class="stage-label">{{ stage.labelZh }}</div>
+        <div class="stage-sublabel">{{ stage.labelEn }}</div>
+        <div class="stage-value">NT${{ stage.value | number: '1.0-0' }}</div>
+      </div>
+
+      @if (!last) {
+        <div class="stage-drop">
+          ↓ -{{ funnelData.stages[index + 1].dropFromPrevious | number: '1.1-1' }}%
+        </div>
+      }
+    }
+  </div>
+
+  @if (isBrowser) {
+    <div class="chart-container" echarts [options]="chartOptions"></div>
+  }
+</div>

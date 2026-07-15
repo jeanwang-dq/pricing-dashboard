@@ -1,0 +1,225 @@
+<mat-card class="block-card" [formGroup]="filterForm">
+  <div class="block-header">
+    <div class="section-heading">
+      <h2>{{ blockLabel }}</h2>
+      <p>Channel Order Trend</p>
+    </div>
+    @if (canRemove) {
+      <button mat-stroked-button type="button" class="remove-btn" (click)="removeBlock.emit()">
+        移除此區間
+      </button>
+    }
+  </div>
+
+  <div class="block-filters">
+    <mat-form-field appearance="outline">
+      <mat-label>飯店</mat-label>
+      <mat-select formControlName="dataFile">
+        @for (hotel of catalog; track hotel.dataFile) {
+          <mat-option [value]="hotel.dataFile">{{ hotel.hotelName }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>比較基準</mat-label>
+      <mat-select formControlName="dateBasis">
+        <mat-option value="book_date">訂房日</mat-option>
+        <mat-option value="checkin_date">入住日</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="date-range-field">
+      <mat-label>{{ dateBasisLabel }}起迄</mat-label>
+      <mat-date-range-input [rangePicker]="picker" [min]="minDate" [max]="maxDate">
+        <input matStartDate formControlName="from" placeholder="起" />
+        <input matEndDate formControlName="to" placeholder="迄" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-date-range-picker #picker />
+    </mat-form-field>
+  </div>
+
+  <div class="block-body">
+    <div class="chart-col">
+      
+
+      @if (loadError) {
+        <p class="chart-placeholder error">{{ loadError }}</p>
+      } @else if (isBrowser && hasData) {
+        <div class="trend-scroll">
+          <div
+            echarts
+            [options]="chartOptions"
+            class="trend-chart"
+            [style.min-width.px]="chartMinWidth"
+          ></div>
+        </div>
+      } @else {
+        <p class="chart-placeholder">此區間查無訂單資料</p>
+      }
+
+      <div class="granularity-toggle">
+        <span class="toggle-label">間距</span>
+        <button
+          mat-stroked-button
+          type="button"
+          [class.active]="granularity === 'day'"
+          (click)="setGranularity('day')"
+        >
+          日
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          [class.active]="granularity === 'week'"
+          (click)="setGranularity('week')"
+        >
+          週
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          [class.active]="granularity === 'month'"
+          (click)="setGranularity('month')"
+        >
+          月
+        </button>
+      </div>
+    </div>
+
+    <div class="summary-col">
+      @if (summary; as s) {
+        <table class="summary-table">
+          <tbody>
+            <tr>
+              <th>總訂單數</th>
+              <td class="multiline-cell">{{ formatBookingCount(s.totalBookings, s.canceledBookings) }}</td>
+            </tr>
+            <tr>
+              <th>實際營收</th>
+              <td>NT${{ s.actualRevenue | number: '1.0-0' }}</td>
+            </tr>
+            <tr>
+              <th>平均提前預訂天數</th>
+              <td>{{ s.averageLeadDays | number: '1.1-1' }} 天</td>
+            </tr>
+            <tr>
+              <th>OTA 訂單</th>
+              <td>
+                {{ s.otaCount | number: '1.0-0' }} 筆
+                <span class="muted">（{{ s.otaShare | number: '1.1-1' }}%）</span>
+              </td>
+            </tr>
+            <tr>
+              <th>官網訂單</th>
+              <td>
+                {{ s.officialCount | number: '1.0-0' }} 筆
+                <span class="muted">（{{ s.officialShare | number: '1.1-1' }}%）</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="top-channels">
+          <div class="top-title-row">
+            <div class="top-title">通路單量排名</div>
+            @if ((s.channelShares.length || 0) > 5) {
+              <button mat-button type="button" class="more-btn" (click)="toggleAllChannels()">
+                {{ showAllChannels ? 'Less' : 'More' }}
+              </button>
+            }
+          </div>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>通路</th>
+                <th class="num">訂單</th>
+                <th class="num">占比</th>
+                <th class="num">取消率</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of visibleChannelShares; track item.channel) {
+                <tr>
+                  <td>{{ displayChannel(item.channel) }}</td>
+                  <td class="num">{{ item.count | number: '1.0-0' }}</td>
+                  <td class="num">{{ item.share | number: '1.1-1' }}%</td>
+                  <td class="num">{{ item.cancelRate | number: '1.1-1' }}%</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="top-channels">
+          <button mat-stroked-button type="button" (click)="showAdrTable = !showAdrTable">
+            {{ showAdrTable ? '收合' : '展開' }} OTA/官網 平均成交價
+          </button>
+          @if (showAdrTable) {
+            <div class="adr-tabs">
+              <button
+                mat-stroked-button
+                type="button"
+                [class.active]="roomTypeSegment === 'weekday'"
+                (click)="setRoomTypeSegment('weekday')"
+              >
+                平日
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [class.active]="roomTypeSegment === 'holiday'"
+                (click)="setRoomTypeSegment('holiday')"
+              >
+                假日
+              </button>
+            </div>
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>Room Type</th>
+                  <th class="num">Official ADR</th>
+                  <th class="num">OTA ADR</th>
+                  <th class="num">Gap</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of roomTypeAdrRows; track row.roomType) {
+                  <tr>
+                    <td>{{ row.roomType }}</td>
+                    <td class="num">
+                      @if (row.hasOfficialData && row.officialAdr !== null) {
+                        NT${{ row.officialAdr | number: '1.0-0' }}
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td class="num">
+                      @if (row.hasOtaData && row.otaAdr !== null) {
+                        NT${{ row.otaAdr | number: '1.0-0' }}
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td class="num">
+                      @if (row.gap !== null) {
+                        <span [class.up]="row.gap > 0" [class.down]="row.gap < 0">
+                          {{ row.gap > 0 ? '+' : '' }}NT${{ row.gap | number: '1.0-0' }}
+                        </span>
+                      } @else {
+                        —
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      } @else {
+        <p class="chart-placeholder">—</p>
+      }
+    </div>
+  </div>
+</mat-card>

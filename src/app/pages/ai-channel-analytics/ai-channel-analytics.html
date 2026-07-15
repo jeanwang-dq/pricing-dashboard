@@ -1,0 +1,404 @@
+<div class="dashboard-page">
+  <header class="page-header">
+    <div class="header-top">
+      <div>
+        <h1>AI 通路分析</h1>
+        <p class="page-subtitle">AI Channel Analytics</p>
+      </div>
+      <a class="back-link" routerLink="/">← 返回首頁</a>
+    </div>
+    <p class="page-description">分析哪些因素影響旅客的訂房通路選擇</p>
+  </header>
+
+  @if (loadError(); as errorMessage) {
+    <section class="section-card">
+      <mat-card>
+        <p class="loading-note error-note">{{ errorMessage }}</p>
+      </mat-card>
+    </section>
+  }
+
+  @if (isLoading()) {
+    <section class="section-card">
+      <mat-card>
+        <p class="loading-note">模型訓練中，請稍候…</p>
+      </mat-card>
+    </section>
+  } @else if (analytics(); as analytics) {
+    <section class="section-card">
+      <mat-card>
+        <div class="section-heading">
+          <h2>模型效能</h2>
+          <p>Model Performance</p>
+        </div>
+        <p class="section-description">
+          使用 Random Forest 分類器，以 Tier A（同入住日+同房型有官網參考價）資料 80% 訓練 / 20% 測試，特徵含官網參考價與 OTA 價差。
+        </p>
+
+        @if (analytics.isReady) {
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">準確率 Accuracy</div>
+              <div class="metric-value">{{ analytics.accuracy * 100 | number: '1.1-1' }}%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">訓練樣本</div>
+              <div class="metric-value">{{ analytics.trainSize | number: '1.0-0' }} 筆</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">測試樣本</div>
+              <div class="metric-value">{{ analytics.testSize | number: '1.0-0' }} 筆</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">通路類別數</div>
+              <div class="metric-value">{{ analytics.channelCount }} 種</div>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <h3 class="chart-title">混淆矩陣 Confusion Matrix</h3>
+            <p class="chart-subtitle">橫軸為模型預測通路，縱軸為實際通路</p>
+            <app-ai-confusion-matrix [data]="analytics.confusionMatrix" />
+          </div>
+        } @else if (analytics.sampleSize > 0) {
+          <p class="loading-note">
+            無法建立模型：沒有 Tier A（同入住日+房型具 Hexa 參考價）訂單可供訓練。已載入
+            {{ analytics.sampleSize | number: '1.0-0' }} 筆訂單，Tier A 覆蓋
+            {{ analytics.pricingFeatureCoverage.tierAOrders | number: '1.0-0' }} 筆。
+          </p>
+        } @else {
+          <p class="loading-note">模型訓練中，請稍候…</p>
+        }
+      </mat-card>
+    </section>
+
+    @if (analytics.isReady) {
+      <section class="section-card">
+        <mat-card>
+          <div class="section-heading">
+            <h2>定價特徵覆蓋率</h2>
+            <p>Pricing Feature Coverage</p>
+          </div>
+          <p class="section-description">
+            `official_price` 與 `ota_price_gap` 僅在 Tier A（同 checkin_date + room_type 有 Hexa 參考價）訂單上計算；其餘訂單不納入模型訓練。
+          </p>
+
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Tier A 覆蓋率</div>
+              <div class="metric-value">
+                {{ analytics.pricingFeatureCoverage.tierAOrders | number: '1.0-0' }} /
+                {{ analytics.pricingFeatureCoverage.totalOrders | number: '1.0-0' }}
+                ({{ analytics.pricingFeatureCoverage.tierACoveragePct * 100 | number: '1.1-1' }}%)
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">可對照 date+room 組合</div>
+              <div class="metric-value">{{ analytics.pricingFeatureCoverage.tierAKeys }} 組</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Tier A 內 Hexa / OTA</div>
+              <div class="metric-value">
+                {{ analytics.pricingFeatureCoverage.hexaInTierA }} /
+                {{ analytics.pricingFeatureCoverage.otaInTierA }}
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">OTA 價差中位數（Hexa / OTA）</div>
+              <div class="metric-value">
+                {{ analytics.pricingFeatureCoverage.otaGapHexaMedian }} /
+                {{ analytics.pricingFeatureCoverage.otaGapOtaMedian }} 元
+              </div>
+            </div>
+          </div>
+
+          @if (analytics.tierAValidation) {
+            <div
+              class="validation-banner"
+              [class.passed]="analytics.tierAValidation.passed"
+              [class.failed]="!analytics.tierAValidation.passed"
+            >
+              <strong>
+                Tier A 直覺驗證 {{ analytics.tierAValidation.passed ? '通過' : '未通過' }}
+              </strong>
+              <p>{{ analytics.tierAValidation.scenarioDescription }}</p>
+              <p>
+                舊模型（訂單房價）Hexa 變化 {{ analytics.tierAValidation.oldModelHexaDeltaPct | number: '1.1-1' }}% →
+                新模型 {{ analytics.tierAValidation.newModelHexaDeltaPct | number: '1.1-1' }}%。
+                {{ analytics.tierAValidation.summary }}
+              </p>
+            </div>
+          }
+        </mat-card>
+      </section>
+    }
+
+    <section class="section-card">
+      <mat-card>
+        <div class="section-heading">
+          <h2>特徵重要性</h2>
+          <p>Feature Importance</p>
+        </div>
+        <p class="section-description">
+          以 Permutation Importance 衡量各特徵對通路預測的貢獻度（%）。
+        </p>
+        @if (analytics.isReady) {
+          <app-ai-feature-importance [data]="analytics.featureImportance" />
+        }
+      </mat-card>
+    </section>
+
+    <section class="section-card">
+      <mat-card>
+        <div class="section-heading">
+          <h2>AI 洞察</h2>
+          <p>AI Insights</p>
+        </div>
+        <p class="section-description">系統根據特徵重要性排名自動產生業務結論。</p>
+
+        @if (analytics.isReady) {
+          <ul class="insight-list">
+            @for (insight of analytics.insights; track insight) {
+              <li>{{ insight }}</li>
+            }
+          </ul>
+        }
+      </mat-card>
+    </section>
+
+    <section class="section-card">
+      <mat-card>
+        <div class="section-heading">
+          <h2>Pricing Simulator</h2>
+          <p>價格模擬器</p>
+        </div>
+        <p class="section-description">
+          模擬「官網參考價」與「OTA 價差（成交價 − 官網參考價）」對通路分布的影響。僅適用於同入住日+同房型存在官網（Hexa）參考價的組合。
+        </p>
+
+        @if (analytics.isReady && currentScenario && nextScenario && eligibility) {
+          @if (eligibility) {
+            <div
+              class="eligibility-banner"
+              [class.high]="eligibility.status === 'eligible_high'"
+              [class.low]="eligibility.status === 'eligible_low'"
+              [class.blocked]="eligibility.status === 'not_eligible' || eligibility.status === 'disabled'"
+            >
+              <strong>{{ eligibility.title }}</strong>
+              <p>{{ eligibility.message }}</p>
+            </div>
+          }
+
+          <div class="simulator-grid">
+            <div class="simulator-panel">
+              <h3 class="sim-title">Current Scenario 現況情境</h3>
+              <div class="control-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Room Type 房型</mat-label>
+                  <mat-select
+                    [value]="currentScenario.roomType"
+                    (selectionChange)="onRoomTypeChange($event.value)"
+                  >
+                    @for (room of eligibleRoomTypes; track room) {
+                      <mat-option [value]="room">{{ room }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Month 月份（自動）</mat-label>
+                  <input matInput [value]="currentScenario.month" readonly />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Check-in Date 入住日</mat-label>
+                  <mat-select
+                    [value]="currentScenario.checkinDate"
+                    (selectionChange)="onCheckinDateChange($event.value)"
+                  >
+                    @for (date of eligibleDates; track date) {
+                      <mat-option [value]="date">{{ date }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Lead Time 提前預訂天數</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    [value]="currentScenario.leadTime"
+                    (input)="currentScenario.leadTime = +$any($event.target).value"
+                  />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Official Reference Price 官網參考價</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    [value]="currentScenario.officialPrice"
+                    (input)="onCurrentOfficialPriceChange(+$any($event.target).value)"
+                  />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>OTA Price Gap OTA 價差</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    [value]="currentScenario.otaPriceGap"
+                    (input)="onCurrentOtaPriceGapChange(+$any($event.target).value)"
+                  />
+                  <mat-hint>成交價 − 官網參考價；負值代表 OTA 較便宜</mat-hint>
+                </mat-form-field>
+              </div>
+
+              @if (checkinDayTypeTags.length) {
+                <div class="day-type-tags">
+                  <span class="day-type-label">入住日類型</span>
+                  @for (tag of checkinDayTypeTags; track tag.type) {
+                    <span class="day-type-tag" [attr.data-type]="tag.type">{{ tag.label }}</span>
+                  }
+                </div>
+              }
+
+              <button
+                mat-flat-button
+                class="run-button"
+                [disabled]="!canRunPrediction"
+                (click)="runPrediction()"
+              >
+                Run Prediction 執行預測
+              </button>
+            </div>
+
+            <div class="simulator-panel">
+              <h3 class="sim-title">New Scenario 新情境（Comparison）</h3>
+              <p class="locked-note">
+                與現況情境相同房型與入住日（{{ currentScenario.roomType }}／{{ currentScenario.checkinDate }}），可調整下列參數。
+              </p>
+
+              <div class="control-grid comparison-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Lead Time 提前預訂天數</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    [value]="nextScenario.leadTime"
+                    (input)="onNextLeadTimeChange(+$any($event.target).value)"
+                  />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Official Reference Price 官網參考價</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    [value]="nextScenario.officialPrice"
+                    (input)="onNextOfficialPriceChange(+$any($event.target).value)"
+                  />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>OTA Price Gap OTA 價差</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    [value]="nextScenario.otaPriceGap"
+                    (input)="onNextOtaPriceGapChange(+$any($event.target).value)"
+                  />
+                  <mat-hint>成交價 − 官網參考價；負值代表 OTA 較便宜</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <div class="compare-actions">
+                <button
+                  mat-stroked-button
+                  class="compare-button"
+                  [disabled]="!canRunComparison"
+                  (click)="runComparison()"
+                >
+                  Scenario Comparison 情境比較
+                </button>
+                <button
+                  type="button"
+                  class="reset-button"
+                  [disabled]="!canRunComparison"
+                  (click)="resetComparisonScenario()"
+                >
+                  重設 Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          @if (hasPredictionResult) {
+            <div class="result-grid">
+              <mat-card class="inner-card">
+                <h3 class="chart-title">Prediction Result 預測結果（Bar）</h3>
+                <div echarts class="chart-host" [options]="probabilityBarOptions"></div>
+              </mat-card>
+              <mat-card class="inner-card">
+                <h3 class="chart-title">Prediction Result 預測結果（Donut）</h3>
+                <div echarts class="chart-host" [options]="probabilityDonutOptions"></div>
+              </mat-card>
+            </div>
+
+            <div class="result-grid">
+              <mat-card class="inner-card">
+                <h3 class="chart-title">Prediction Summary 預測摘要</h3>
+                <ul class="insight-list">
+                  @for (item of predictionSummary; track item) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              </mat-card>
+              <mat-card class="inner-card">
+                <h3 class="chart-title">Business Insight 商業洞察</h3>
+                @if (hasComparisonResult) {
+                  <ul class="insight-list">
+                    @for (item of comparisonInsight; track item) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="loading-note">執行情境比較後，將顯示參數調整的商業洞察。</p>
+                }
+              </mat-card>
+            </div>
+          }
+
+          @if (hasComparisonResult) {
+            <div class="table-wrap">
+              <h3 class="chart-title">Scenario Comparison 情境比較</h3>
+              <p class="chart-subtitle">比較基準：可調參數（提前預訂天數、官網參考價、OTA 價差）調整前後之通路機率變化</p>
+              <table class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Channel</th>
+                    <th>Current</th>
+                    <th>New</th>
+                    <th>Change</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of comparisonRows; track row.channel) {
+                    <tr>
+                      <td>{{ row.channel }}</td>
+                      <td>{{ row.current * 100 | number: '1.1-1' }}%</td>
+                      <td>{{ row.next * 100 | number: '1.1-1' }}%</td>
+                      <td [class.up]="row.change > 0" [class.down]="row.change < 0">
+                        {{ row.change > 0 ? '+' : '' }}{{ row.change * 100 | number: '1.1-1' }}%
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </mat-card>
+    </section>
+  }
+</div>

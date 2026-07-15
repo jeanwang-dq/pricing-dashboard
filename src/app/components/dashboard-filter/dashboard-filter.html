@@ -1,0 +1,69 @@
+<mat-card class="filter-card">
+  <div class="filter-header">
+    <div>
+      <h3>資料篩選</h3>
+      <p class="filter-subtitle">Data Filters · 僅能在已載入的資料範圍內篩選</p>
+    </div>
+    <button mat-stroked-button type="button" (click)="resetFilters()">重設篩選</button>
+  </div>
+
+  <div class="filter-grid">
+    <mat-form-field appearance="outline" class="hotel-field">
+      <mat-label>飯店</mat-label>
+      <mat-select
+        [ngModel]="filters.hotelId"
+        (ngModelChange)="onHotelChange($event)"
+        placeholder="選擇飯店"
+      >
+        @for (hotel of options.hotels; track hotel.hotelId) {
+          <mat-option [value]="hotel.hotelId">{{ hotel.hotelName }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="date-range-field">
+      <mat-label>訂房日起迄</mat-label>
+      <mat-date-range-input
+        [rangePicker]="bookDatePicker"
+        [min]="options.minDate"
+        [max]="options.maxDate"
+      >
+        <input
+          matStartDate
+          [ngModel]="filters.dateFrom"
+          (ngModelChange)="onDateFromChange($event)"
+          placeholder="起"
+        />
+        <input
+          matEndDate
+          [ngModel]="filters.dateTo"
+          (ngModelChange)="onDateToChange($event)"
+          placeholder="迄"
+        />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="bookDatePicker" />
+      <mat-date-range-picker #bookDatePicker />
+    </mat-form-field>
+
+    <div class="channel-field">
+      <div class="channel-label">訂房通路</div>
+      <div class="channel-options">
+        <mat-checkbox
+          [checked]="isAllChannelsSelected()"
+          [indeterminate]="isChannelsIndeterminate()"
+          (change)="onAllChannelsChange($event)"
+        >
+          全選
+        </mat-checkbox>
+        @for (channel of options.channels; track channel) {
+          <mat-checkbox
+            [checked]="isChannelSelected(channel)"
+            (change)="onChannelChange(channel, $event)"
+          >
+            {{ channel }}
+          </mat-checkbox>
+        }
+      </div>
+    </div>
+  </div>
+</mat-card>

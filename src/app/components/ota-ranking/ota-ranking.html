@@ -1,0 +1,21 @@
+<div class="ota-ranking">
+  @if (isBrowser) {
+    <div class="chart-container" echarts [options]="chartOptions"></div>
+  }
+
+  <div class="ranking-table">
+    <div class="ranking-header">
+      <span>排名</span>
+      <span>通路</span>
+      <span>隱藏折扣金額</span>
+    </div>
+
+    @for (row of rankingData.rows; track row.channel) {
+      <div class="ranking-row" [class.highlight]="isTopLeakage(row.rank)">
+        <span>{{ row.rank }}</span>
+        <span>{{ row.channel }}</span>
+        <span>NT${{ row.leakage | number: '1.0-0' }}</span>
+      </div>
+    }
+  </div>
+</div>
